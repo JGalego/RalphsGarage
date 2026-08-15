@@ -13,6 +13,7 @@ from typing import Protocol
 
 DEFAULT_AGENT_CMD = os.environ.get("RALPH_AGENT_CMD", "claude -p")
 DEFAULT_ORACLE_CMD = os.environ.get("RALPH_ORACLE_CMD", "pytest -q")
+DEFAULT_TIMEOUT = float(os.environ.get("RALPH_TIMEOUT", "300"))
 
 
 class Agent(Protocol):
@@ -51,11 +52,26 @@ class Result:
         return self.done
 
 
-def shell(command: str, stdin: str = "") -> subprocess.CompletedProcess[str]:
-    """Run a command through the shell. Yes, `shell=True`. It's a garage."""
-    return subprocess.run(
-        command, shell=True, input=stdin, capture_output=True, text=True
-    )
+def shell(
+    command: str, stdin: str = "", timeout: float | None = None
+) -> subprocess.CompletedProcess[str]:
+    """Run a command through the shell. Yes, `shell=True`. It's a garage.
+
+    Capped at `timeout` seconds (`RALPH_TIMEOUT`, default 300) so one wedged
+    agent cannot hang the whole loop. A timeout comes back as an ordinary
+    non-zero result rather than an exception, because loops keep looping.
+    """
+    limit = DEFAULT_TIMEOUT if timeout is None else timeout
+    try:
+        return subprocess.run(
+            command, shell=True, input=stdin, capture_output=True, text=True,
+            timeout=limit,
+        )
+    except subprocess.TimeoutExpired:
+        # 124 is what `timeout(1)` exits with, for exactly this reason.
+        return subprocess.CompletedProcess(
+            command, 124, "", f"`{command}` timed out after {limit}s"
+        )
 
 
 def shell_agent(command: str = DEFAULT_AGENT_CMD) -> Agent:
@@ -63,12 +79,19 @@ def shell_agent(command: str = DEFAULT_AGENT_CMD) -> Agent:
 
     This is the whole "model integration": no SDK, no API key handling, no
     provider abstraction. If `claude -p` works in your terminal, it works here.
+
+    A command that exits non-zero says so in the returned text. Otherwise a
+    dead API key just looks like a very unhelpful agent, and the loop happily
+    burns every iteration it has feeding tracebacks back to itself.
     """
 
     def agent(task: str, context: str = "") -> str:
         prompt = f"{task}\n\n{context}".strip()
         done = shell(command, stdin=prompt)
-        return (done.stdout + done.stderr).strip()
+        output = (done.stdout + done.stderr).strip()
+        if done.returncode != 0:
+            return f"`{command}` failed (exit {done.returncode}):\n{output}".strip()
+        return output
 
     return agent
 

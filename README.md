@@ -30,8 +30,8 @@ while not done:
 
 Each loop here is a small, separate experiment in what that `while` should
 actually say. They are meant to be read in a minute, understood on their own,
-and copy-pasted into your own code — the whole package is under 500 lines,
-docstrings included.
+and copy-pasted into your own code — the whole package is a shade over 500
+lines, docstrings included.
 
 ## Getting started
 
