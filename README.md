@@ -77,7 +77,7 @@ ralph("fix the failing tests", agent=my_agent, oracle=my_oracle)
 | [📈 Ratchet](src/ralphs_garage/loops/ratchet.py) | "Never lose progress." | Every successful iteration creates a durable improvement or invariant. |
 | [🐟 Goldfish](src/ralphs_garage/loops/goldfish.py) | "Forget everything." | Give the agent fresh context every iteration and let the filesystem be its memory. |
 | [🧱 Brick Wall](src/ralphs_garage/loops/brick_wall.py) | "Here's your error. Good luck." | Give the agent only the concrete failure signal and let it figure out the rest. |
-| [🦍 Fat Albert](src/ralphs_garage/loops/fat_albert.py) | "Hey hey hey—try it again." | Repeat the dumb obvious strategy until something changes. |
+| [🪃 Fat Albert](src/ralphs_garage/loops/fat_albert.py) | "Hey hey hey—try it again." | Repeat the dumb obvious strategy until something changes. |
 
 > **This table is the product. The framework is not.**
 

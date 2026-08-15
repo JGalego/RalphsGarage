@@ -1,4 +1,4 @@
-"""🦍 Fat Albert — "Hey hey hey—try it again."
+"""🪃 Fat Albert — "Hey hey hey—try it again."
 
 No new strategy, no reflection, no plan B. Run the exact same prompt again and
 watch one number: `signal()`. As long as it keeps changing, something is
